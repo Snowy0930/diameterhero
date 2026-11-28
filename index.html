@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圓周小達人 - STEAM 數學互動學習樂園</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #e0f2fe 50%, #fef3c7 100%);
+            min-height: 100vh;
+        }
+        .title-font {
+            font-family: 'Comfortaa', cursive, 'Noto Sans TC', sans-serif;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.15), 0 8px 10px -6px rgba(236, 72, 153, 0.1);
+        }
+        .btn-hover {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="text-slate-700 flex flex-col min-h-screen">
+
+    <!-- 頂部導航列 -->
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-pink-100">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-pink-500 to-purple-500 text-white p-2 rounded-2xl shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a7 7 0 100 14h2a7 7 0 100-14h-2z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold title-font bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">圓周小達人 ✨</h1>
+                    <p class="text-xs text-slate-400">鄭芊雪 優才書院 6C(3)</p>
+                </div>
+            </div>
+            <!-- 遊戲積分與狀態 -->
+            <div class="flex items-center space-x-3">
+                <div class="bg-pink-50 border border-pink-200 px-3 py-1 rounded-full text-xs font-semibold text-pink-600 flex items-center space-x-1">
+                    <span>🔥 連勝:</span>
+                    <span id="streak-count">0</span>
+                </div>
+                <div class="bg-purple-50 border border-purple-200 px-3 py-1 rounded-full text-xs font-semibold text-purple-600 flex items-center space-x-1">
+                    <span>⭐ 積分:</span>
+                    <span id="score-count">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 flex flex-col items-center justify-center">
+
+        <!-- 歡迎/開始畫面 -->
+        <div id="welcome-screen" class="w-full bg-white rounded-3xl p-8 card-shadow border border-pink-50 text-center max-w-2xl">
+            <div class="w-24 h-24 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-6 text-pink-500 shadow-inner">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mb-3">歡迎來到圓周冒險世界！</h2>
+            <p class="text-slate-500 mb-6 leading-relaxed">
+                在這裡，我們一起征服圓周長的難題！溫馨提醒：計算半圓或組合圖形時，<span class="text-pink-600 font-bold bg-pink-50 px-1 rounded">千萬不要漏掉直線邊長（如直徑或半徑）</span>喔！
+            </p>
+            
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 text-left text-sm text-amber-800 flex items-start space-x-3">
+                <span class="text-xl">💡</span>
+                <div>
+                    <span class="font-bold">遊戲規則：</span>
+                    <ul class="list-disc list-inside mt-1 space-y-1 text-amber-700">
+                        <li>每次遊戲共有 <strong class="text-pink-600">3 次提示機會</strong>。</li>
+                        <li>完全<strong>不用計時</strong>，請放輕鬆、享受推理與計算的樂趣！</li>
+                        <li>每答對 5 題會自動解鎖更高難度的挑戰。</li>
+                        <li>計算時請依題目指定的圓周率 $\pi$（如 $3.14$ 或 $\frac{22}{7}$）來作答。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="w-full md:w-auto px-8 py-4 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold rounded-2xl shadow-lg btn-hover text-lg">
+                🚀 開始快樂挑戰！
+            </button>
+        </div>
+
+        <!-- 遊戲互動畫面 (預設隱藏) -->
+        <div id="game-screen" class="w-full grid grid-cols-1 md:grid-cols-12 gap-6 hidden">
+            
+            <!-- 左側：動態互動畫布與題目描述 -->
+            <div class="md:col-span-7 flex flex-col space-y-4">
+                <div class="bg-white rounded-3xl p-6 card-shadow border border-pink-50 flex flex-col items-center relative overflow-hidden">
+                    <!-- 難度標籤與提示計數 -->
+                    <div class="w-full flex justify-between items-center mb-3">
+                        <span id="level-badge" class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-bold tracking-wide">難度 Lv.1</span>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="useHint()" id="hint-btn" class="px-3 py-1 bg-amber-100 text-amber-700 hover:bg-amber-200 rounded-full text-xs font-bold transition flex items-center space-x-1">
+                                <span>💡 提示 (<span id="hint-count">3</span>)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 題目敘述 (清晰、條理分明) -->
+                    <div id="question-text" class="text-sm md:text-base font-semibold text-slate-800 text-left w-full mb-4 bg-pink-50/50 p-4 rounded-2xl border border-pink-100 leading-relaxed">
+                        載入中...
+                    </div>
+
+                    <!-- HTML5 畫布 (動態幾何繪圖) -->
+                    <div class="w-full bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-center p-2 relative shadow-inner">
+                        <canvas id="canvas" width="320" height="220" class="max-w-full h-auto rounded-xl"></canvas>
+                    </div>
+
+                    <!-- 提示顯示區域 -->
+                    <div id="hint-box" class="hidden mt-4 w-full bg-amber-50 border border-amber-200 text-amber-800 text-sm p-3 rounded-xl">
+                        <span class="font-bold">💡 提示：</span> <span id="hint-text"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側：作答區與解析回饋區 -->
+            <div class="md:col-span-5 flex flex-col space-y-4">
+                
+                <!-- 答題卡片 -->
+                <div class="bg-white rounded-3xl p-6 card-shadow border border-pink-50 flex flex-col justify-between flex-grow">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-400 mb-3 uppercase tracking-wider">輸入你的計算答案</h3>
+                        <div class="relative mb-4">
+                            <input type="number" step="0.01" id="user-answer" placeholder="請輸入數值..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pink-400 text-lg font-bold text-slate-800">
+                        </div>
+
+                        <!-- 按鈕區 -->
+                        <div class="flex space-x-2">
+                            <button onclick="checkAnswer()" class="flex-1 py-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold rounded-2xl shadow-md btn-hover">
+                                ✨ 確認答案
+                            </button>
+                            <button onclick="nextQuestion()" id="next-btn" class="hidden flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl shadow-md btn-hover">
+                                下一題 ➡️
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 回饋與詳細解析區 -->
+                    <div id="feedback-container" class="mt-4 hidden border-t border-slate-100 pt-4">
+                        <div id="feedback-header" class="font-bold text-lg mb-2 flex items-center space-x-2"></div>
+                        <div id="feedback-explanation" class="text-sm text-slate-600 space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed"></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- 自訂溫馨訊息框 -->
+    <div id="message-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full card-shadow text-center">
+            <div id="modal-icon" class="text-4xl mb-2">🎉</div>
+            <h4 id="modal-title" class="text-xl font-bold text-slate-800 mb-2">提示</h4>
+            <p id="modal-message" class="text-slate-600 text-sm mb-5"></p>
+            <button onclick="closeModal()" class="w-full py-3 bg-pink-500 text-white font-bold rounded-2xl shadow-md hover:bg-pink-600 transition">
+                我知道了
+            </button>
+        </div>
+    </div>
+
+    <!-- 腳本邏輯 -->
+    <script>
+        let score = 0;
+        let streak = 0;
+        let hintsLeft = 3;
+        let currentLevel = 1;
+        let currentQuestion = null;
+        let answeredCurrent = false;
+
+        function startGame() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            generateQuestion();
+        }
+
+        function showModal(title, message, icon = '🎉') {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('message-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('message-modal').classList.add('hidden');
+        }
+
+        function randomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // 題目產生器：條理清晰、純算術邏輯
+        function generateQuestion() {
+            answeredCurrent = false;
+            document.getElementById('user-answer').value = '';
+            document.getElementById('user-answer').disabled = false;
+            document.getElementById('feedback-container').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('hint-box').classList.add('hidden');
+
+            let types = ['full_circle', 'semi_circle', 'quarter_circle'];
+            if (currentLevel >= 2) types.push('semi_circle', 'quarter_circle');
+            if (currentLevel >= 3) types.push('composite_track');
+
+            let chosenType = types[randomInt(0, types.length - 1)];
+            let usePiFraction = Math.random() > 0.5;
+            let piVal = usePiFraction ? 22 / 7 : 3.14;
+            let piText = usePiFraction ? "22/7（即 22/7）" : "3.14";
+
+            let q = { type: chosenType, pi: piVal, piText: piText };
+
+            if (chosenType === 'full_circle') {
+                let r = randomInt(3, 12);
+                if (usePiFraction && r % 7 !== 0) r = 7;
+                q.radius = r;
+                q.diameter = r * 2;
+                q.ans = Number((q.diameter * piVal).toFixed(2));
+                
+                q.text = `【題目說明】<br>
+                有一塊完整的圓形木板：<br>
+                • 半徑大小：<strong>${r} 公分</strong><br>
+                • 圓周率指定：<strong>π = ${piText}</strong><br>
+                <strong>【問題】</strong>請問這塊木板的<strong>完整圓周長</strong>是多少公分？`;
+
+                q.hint = `全圓周長公式：直徑 × 圓周率。已知半徑是 ${r} 公分，請先求出直徑（半徑 × 2），再乘以指定的圓周率！`;
+                
+                q.steps = [
+                    `步驟 1：先求出圓的直徑。因為半徑是 ${r} 公分，所以直徑 = ${r} × 2 = ${q.diameter} 公分。`,
+                    `步驟 2：套用完整圓周長公式（直徑 × 圓周率），即 ${q.diameter} × ${piVal} = ${q.ans} 公分。`
+                ];
+            } else if (chosenType === 'semi_circle') {
+                let d = randomInt(6, 20);
+                if (usePiFraction) d = 14;
+                q.diameter = d;
+                q.radius = d / 2;
+                
+                let arcLen = (d * piVal) / 2;
+                q.ans = Number((arcLen + d).toFixed(2));
+
+                q.text = `【題目說明】<br>
+                有一座半圓形的草地花圃：<br>
+                • 直徑大小（底部直線邊）：<strong>${d} 公尺</strong><br>
+                • 圓周率指定：<strong>π = ${piText}</strong><br>
+                <strong>【問題】</strong>請問這座花圃的<strong>總周長</strong>（包含曲線弧長及底部直線邊）是多少公尺？`;
+
+                q.hint = `注意！半圓的總周界包含兩部分：① 弧長（圓周長的一半） ② 底部的一條直徑直線（${d}公尺）。計算時千萬別忘記加上這條直線喔！`;
+                
+                q.steps = [
+                    `步驟 1：計算半圓的「弧長」（完整圓周長的一半）。完整圓周長 = ${d} × ${piVal} = ${(d * piVal).toFixed(2)}，因此弧長 = ${(d * piVal).toFixed(2)} ÷ 2 = ${arcLen.toFixed(2)} 公尺。`,
+                    `步驟 2：加上底部的「直線邊長」。半圓的底部是一條直徑，長度為 ${d} 公尺。`,
+                    `步驟 3：計算總周長 = 弧長 + 直徑直線 = ${arcLen.toFixed(2)} + ${d} = ${q.ans} 公尺。`
+                ];
+            } else if (chosenType === 'quarter_circle') {
+                let r = randomInt(5, 14);
+                if (usePiFraction) r = 7;
+                q.radius = r;
+                
+                let arcLen = (2 * r * piVal) / 4;
+                q.ans = Number((arcLen + 2 * r).toFixed(2));
+
+                q.text = `【題目說明】<br>
+                有一塊扇形花圃（形狀為四分之一圓）：<br>
+                • 半徑大小：<strong>${r} 公尺</strong><br>
+                • 圓周率指定：<strong>π = ${piText}</strong><br>
+                <strong>【問題】</strong>請問這塊四分之一圓花圃的<strong>總周界長度</strong>（包含 1 條圓弧與 2 條半徑直線）是多少公尺？`;
+
+                q.hint = `四分之一圓的周界包含：① 弧長（完整圓周長的 1/4） ② 兩條半徑直線（共 ${2 * r} 公尺）。請記得把直線加進去！`;
+                
+                q.steps = [
+                    `步驟 1：先計算完整圓的周長 = 2 × 半徑 × 圓周率 = 2 × ${r} × ${piVal} = ${(2 * r * piVal).toFixed(2)} 公尺。`,
+                    `步驟 2：計算四分之一圓的「弧長」 = ${(2 * r * piVal).toFixed(2)} ÷ 4 = ${arcLen.toFixed(2)} 公尺。`,
+                    `步驟 3：計算兩條「半徑直線」的總長度 = ${r} × 2 = ${2 * r} 公尺。`,
+                    `步驟 4：計算總周長 = 弧長 + 兩條半徑直線 = ${arcLen.toFixed(2)} + ${2 * r} = ${q.ans} 公尺。`
+                ];
+            } else {
+                let length = randomInt(10, 20);
+                let diameter = randomInt(6, 14);
+                if (usePiFraction) diameter = 14;
+                q.length = length;
+                q.diameter = diameter;
+                q.radius = diameter / 2;
+                
+                let circlePart = diameter * piVal;
+                let straightPart = length * 2;
+                q.ans = Number((circlePart + straightPart).toFixed(2));
+
+                q.text = `【題目說明】<br>
+                有一座操場跑道圖形：<br>
+                • 中間長方形的長邊：<strong>${length} 公尺</strong><br>
+                • 兩端半圓形的直徑：<strong>${diameter} 公尺</strong><br>
+                • 圓周率指定：<strong>π = ${piText}</strong><br>
+                <strong>【問題】</strong>請問這個跑道的<strong>總周長</strong>是多少公尺？`;
+
+                q.hint = `左右兩個半圓形拼起來剛好等於一個完整圓周！再加上上下兩條平行的長方形長邊（${length} × 2），就是跑道的總周長囉！`;
+                
+                q.steps = [
+                    `步驟 1：將左右兩個半圓形組合起來，剛好等於「一個完整圓周」 = 直徑 × 圓周率 = ${diameter} × ${piVal} = ${circlePart.toFixed(2)} 公尺。`,
+                    `步驟 2：計算上下兩條平行的長方形長邊總長 = ${length} × 2 = ${straightPart} 公尺。`,
+                    `步驟 3：計算跑道總周長 = 圓周部分 + 直線長邊部分 = ${circlePart.toFixed(2)} + ${straightPart} = ${q.ans} 公尺。`
+                ];
+            }
+
+            currentQuestion = q;
+            document.getElementById('question-text').innerHTML = q.text;
+            drawCanvas(q);
+        }
+
+        // 動態繪製互動圖像（用紅色高亮標示直線邊）
+        function drawCanvas(q) {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            ctx.lineWidth = 4;
+
+            if (q.type === 'full_circle') {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 60, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(244, 114, 182, 0.15)';
+                ctx.fill();
+                ctx.strokeStyle = '#ec4899';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + 60, cy);
+                ctx.strokeStyle = '#8b5cf6';
+                ctx.setLineDash([4, 4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#db2777';
+                ctx.font = 'bold 13px "Noto Sans TC"';
+                ctx.fillText(`半徑 r = ${q.radius}`, cx + 8, cy - 8);
+            } else if (q.type === 'semi_circle') {
+                ctx.beginPath();
+                ctx.arc(cx, cy + 20, 70, Math.PI, 0, false);
+                ctx.fillStyle = 'rgba(168, 85, 247, 0.15)';
+                ctx.fill();
+                ctx.strokeStyle = '#a855f7';
+                ctx.stroke();
+
+                // 紅色強調直線底邊
+                ctx.beginPath();
+                ctx.moveTo(cx - 70, cy + 20);
+                ctx.lineTo(cx + 70, cy + 20);
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ef4444';
+                ctx.font = 'bold 13px "Noto Sans TC"';
+                ctx.fillText(`直徑 = ${q.diameter} (直線邊)`, cx - 55, cy + 45);
+            } else if (q.type === 'quarter_circle') {
+                ctx.beginPath();
+                ctx.moveTo(cx - 40, cy + 40);
+                ctx.lineTo(cx + 60, cy + 40);
+                ctx.arc(cx - 40, cy + 40, 100, 0, -Math.PI / 2, true);
+                ctx.lineTo(cx - 40, cy + 40);
+                ctx.fillStyle = 'rgba(59, 130, 246, 0.15)';
+                ctx.fill();
+                ctx.strokeStyle = '#3b82f6';
+                ctx.stroke();
+
+                // 紅色強調兩條半徑直線
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.moveTo(cx - 40, cy + 40);
+                ctx.lineTo(cx + 60, cy + 40);
+                ctx.moveTo(cx - 40, cy + 40);
+                ctx.lineTo(cx - 40, cy - 60);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ef4444';
+                ctx.font = 'bold 12px "Noto Sans TC"';
+                ctx.fillText(`半徑 ${q.radius}`, cx + 5, cy + 60);
+                ctx.fillText(`半徑 ${q.radius}`, cx - 85, cy - 10);
+            } else if (q.type === 'composite_track') {
+                ctx.fillStyle = 'rgba(236, 72, 153, 0.1)';
+                ctx.strokeStyle = '#ec4899';
+                ctx.lineWidth = 3;
+
+                ctx.beginPath();
+                ctx.roundRect(cx - 70, cy - 40, 140, 80, 40);
+                ctx.fill();
+                ctx.stroke();
+
+                // 紅色強調上下直線邊
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(cx - 70, cy - 40);
+                ctx.lineTo(cx + 70, cy - 40);
+                ctx.moveTo(cx - 70, cy + 40);
+                ctx.lineTo(cx + 70, cy + 40);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ef4444';
+                ctx.font = 'bold 13px "Noto Sans TC"';
+                ctx.fillText(`長邊 ${q.length}`, cx - 25, cy - 48);
+                ctx.fillText(`直徑 ${q.diameter}`, cx - 25, cy + 58);
+            }
+        }
+
+        function useHint() {
+            if (hintsLeft <= 0) {
+                showModal('提示已用完', '你已經用完所有 3 次提示機會囉！請憑藉自己的實力與邏輯思考來作答，加油！', '💪');
+                return;
+            }
+            hintsLeft--;
+            document.getElementById('hint-count').innerText = hintsLeft;
+            document.getElementById('hint-text').innerText = currentQuestion.hint;
+            document.getElementById('hint-box').classList.remove('hidden');
+        }
+
+        function checkAnswer() {
+            if (answeredCurrent) return;
+
+            let userInputValue = document.getElementById('user-answer').value;
+            if (userInputValue === '') {
+                showModal('請輸入答案', '欄位不能空白喔！請輸入計算後的數值。', '📝');
+                return;
+            }
+
+            let userVal = parseFloat(userInputValue);
+            let correctVal = currentQuestion.ans;
+            let isCorrect = Math.abs(userVal - correctVal) <= 0.05;
+
+            answeredCurrent = true;
+            document.getElementById('user-answer').disabled = true;
+
+            let feedbackContainer = document.getElementById('feedback-container');
+            let feedbackHeader = document.getElementById('feedback-header');
+            let feedbackExplanation = document.getElementById('feedback-explanation');
+            let nextBtn = document.getElementById('next-btn');
+
+            feedbackContainer.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            if (isCorrect) {
+                streak++;
+                score += 10;
+                document.getElementById('streak-count').innerText = streak;
+                document.getElementById('score-count').innerText = score;
+
+                if (score > 0 && score % 50 === 0) {
+                    currentLevel++;
+                    document.getElementById('level-badge').innerText = `難度 Lv.${currentLevel}`;
+                    showModal('🌟 難度提升！', `太棒了！你已經連續答對好多題，成功晉級到「難度 Lv.${currentLevel}」！挑戰更豐富的圖形吧！`, '🚀');
+                }
+
+                feedbackHeader.innerHTML = `<span class="text-emerald-600">🎉 Good Job! Excellent! 太棒了，完全答對！</span>`;
+                let expHtml = `<p class="font-bold text-emerald-700 mb-1">你對圓周與直線的觀念掌握得完美無缺！</p>`;
+                currentQuestion.steps.forEach((step) => {
+                    expHtml += `<p>• ${step}</p>`;
+                });
+                feedbackExplanation.innerHTML = expHtml;
+            } else {
+                streak = 0;
+                document.getElementById('streak-count').innerText = streak;
+
+                feedbackHeader.innerHTML = `<span class="text-pink-600">💪 別氣餒！我們一起來看詳細的拆解步驟：</span>`;
+                let expHtml = `<p class="font-bold text-slate-700 mb-1">正確答案是：<strong class="text-purple-600">${correctVal}</strong></p>`;
+                currentQuestion.steps.forEach((step) => {
+                    expHtml += `<p class="text-slate-600">• ${step}</p>`;
+                });
+                expHtml += `<p class="text-xs text-pink-500 mt-2 font-medium">💡 小秘訣：計算半圓或組合圖形時，務必記得加上直線邊長（直徑或半徑）喔！加油，下一題一定行！</p>`;
+                feedbackExplanation.innerHTML = expHtml;
+            }
+        }
+
+        function nextQuestion() {
+            generateQuestion();
+        }
+    </script>
+</body>
+</html>
